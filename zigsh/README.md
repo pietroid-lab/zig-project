@@ -1,35 +1,32 @@
 # `zigsh` — Shell básico em Zig
 
-Implementação do trabalho prático de Shell para Linux, com Zig 0.16.x.
+Shell minimalista para Linux, desenvolvido para o trabalho de Sistemas Operacionais com Zig 0.16.0.
 
-## Escopo
+## Funcionalidades desenvolvidas
 
-O shell deverá implementar REPL com prompt dinâmico, built-ins (`cd`, `pwd`, `help`, `exit`), execução de programas externos, redirecionamentos (`>`, `2>`, `<`), background (`&`) e pipelines (`|`). Consulte [`docs/enunciado.md`](docs/enunciado.md) para o resumo dos requisitos.
+- REPL com prompt indicando o diretório atual e encerramento por EOF (Ctrl+D).
+- Built-ins: `cd`, `pwd`, `help`, `exit`.
+- Execução de comandos externos em processos filhos.
+- Redirecionamentos `<`, `>` e `2>`.
+- Pipelines com dois ou mais comandos.
+- Operador `&` para execução em segundo plano; o shell recolhe os jobs ao sair.
+- Parser separado, com testes unitários.
 
-## Estrutura
+## Compilar, testar e executar
 
-- `src/main.zig`: ciclo REPL e integração dos módulos.
-- `src/parser.zig`: tokenização e representação dos comandos.
-- `src/executor.zig`: built-ins, processos, redirecionamentos e pipelines.
-- `tests/`: testes unitários e de integração executados em Linux.
-- `fixtures/`: arquivos usados nos testes.
+```sh
+zig version
+# deve mostrar 0.16.0
+zig build
+zig build test
+sh tests/integration.sh
+zig build run
+```
 
-## Estado
+## Limitações conhecidas
 
-**Estado:** estrutura inicial criada; implementação e validação funcional ainda pendentes.
-
-Não use o starter code da atividade sem revisar as APIs: a versão exigida é Zig 0.16.x e as APIs de I/O/processos mudaram entre versões. Registre no README as versões de Zig e Linux usadas nos testes.
-
-## Plano recomendado
-
-1. Implementar o parser sem iniciar processos e cobrir tokens/operadores com testes.
-2. Implementar REPL, `pwd`, `help`, `exit` e `cd`.
-3. Implementar execução externa em foreground.
-4. Acrescentar redirecionamentos.
-5. Implementar pipelines, garantindo fechamento correto dos pipes.
-6. Implementar background e o recolhimento dos processos finalizados.
-7. Executar todos os testes de integração em Linux.
-
-## Segurança e escopo
-
-O programa deve executar somente os comandos informados pelo usuário, sem `eval` ou interpretação via shell externo como substituto do parser. Não use privilégios administrativos para os testes.
+- O parser cobre aspas e escapes simples, mas não implementa expansão de variáveis, globbing ou substituição de comandos.
+- Em pipelines, a entrada redirecionada é aceita apenas no primeiro estágio e a saída redirecionada apenas no último.
+- Não há redirecionamento de built-ins.
+- O shell aguarda a conclusão de jobs de background no encerramento.
+- O código foi escrito para as APIs `std.Io` e `std.process.spawn` do Zig 0.16.0, mas ainda precisa ser compilado e validado com essa versão. Os testes não devem ser tratados como aprovados até essa execução.
