@@ -193,6 +193,16 @@ fn flushWord(
     word_started.* = false;
 }
 
+fn appendOwnedArg(
+    allocator: std.mem.Allocator,
+    args: *std.ArrayList([]const u8),
+    value: []const u8,
+) ParseError!void {
+    const owned = try allocator.dupe(u8, value);
+    errdefer allocator.free(owned);
+    try args.append(allocator, owned);
+}
+
 fn appendOperator(
     allocator: std.mem.Allocator,
     tokens: *std.ArrayList(Token),
@@ -220,7 +230,7 @@ pub fn parse(allocator: std.mem.Allocator, line: []const u8) ParseError!?Pipelin
         const token = tokens.items[index];
         switch (token.kind) {
             .word => {
-                try current.args.append(allocator, try allocator.dupe(u8, token.value));
+                try appendOwnedArg(allocator, &current.args, token.value);
                 index += 1;
             },
             .redirect_in, .redirect_out, .redirect_err => {
