@@ -1,0 +1,2 @@
+# TODO: configurar obj-m e os objetos C/Zig após validar a compatibilidade
+# entre o objeto produzido por Zig 0.16.0 e o Kbuild do kernel-alvo.
