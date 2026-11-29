@@ -142,8 +142,9 @@ pub fn tokenize(allocator: std.mem.Allocator, line: []const u8) ParseError!Token
             continue;
         }
 
-        // 2> só é operador de stderr quando começa um token.
-        if (!word_started and ch == '2' and index + 1 < line.len and line[index + 1] == '>') {
+        // Reconhece 2> mesmo sem espaços, por exemplo: comando2>erros.log.
+        if (ch == '2' and index + 1 < line.len and line[index + 1] == '>') {
+            try flushWord(allocator, &tokens, &word, &word_started);
             try appendOperator(allocator, &tokens, .redirect_err);
             index += 2;
             continue;
@@ -293,6 +294,14 @@ test "tokeniza palavras e aspas mantendo espaços internos" {
     try std.testing.expectEqualStrings("/bin/echo", tokens.items[0].value);
     try std.testing.expectEqualStrings("hello world", tokens.items[1].value);
     try std.testing.expectEqualStrings("two words", tokens.items[2].value);
+}
+
+test "reconhece stderr redirecionado mesmo sem espaços" {
+    var parsed = (try parse(std.testing.allocator, "/bin/ls2>erros.log")).?;
+    defer parsed.deinit();
+
+    try std.testing.expectEqualStrings("/bin/ls", parsed.commands.items[0].args.items[0]);
+    try std.testing.expectEqualStrings("erros.log", parsed.commands.items[0].stderr_file.?);
 }
 
 test "reconhece redirecionamentos, pipeline e background" {

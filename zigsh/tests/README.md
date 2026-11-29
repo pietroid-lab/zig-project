@@ -1,5 +1,12 @@
 # Testes do zigsh
 
-Os testes unitários do parser ficam junto a `src/parser.zig` e são executados por `zig build test`.
+Os testes unitários do parser ficam em `src/parser.zig` e são executados com `zig build test`.
 
-Testes de integração do REPL, redirecionamento, processos em foreground/background e pipelines serão acrescentados após a implementação do executor. Executar integração em Linux e registrar resultados observados, não presumidos.
+Para os testes de integração em Linux:
+
+```sh
+zig build
+sh tests/integration.sh
+```
+
+O script cobre built-ins, mudança de diretório, redirecionamento de stdout/stderr/stdin, pipeline e retorno ao prompt enquanto um processo de background ainda está ativo. Execute os testes com Zig 0.16.0 e registre os resultados reais.

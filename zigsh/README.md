@@ -1,40 +1,32 @@
 # `zigsh` — Shell básico em Zig
 
-Implementação do trabalho prático de Shell para Linux, com Zig 0.16.x.
+Shell minimalista para Linux, desenvolvido para o trabalho de Sistemas Operacionais com Zig 0.16.0.
 
-## Estado atual
+## Funcionalidades desenvolvidas
 
-**Etapa 1 implementada:** tokenizer e parser de comandos, incluindo aspas, escapes, redirecionamentos, pipelines e background. O REPL e o executor ainda serão implementados nas próximas etapas.
+- REPL com prompt indicando o diretório atual e encerramento por EOF (Ctrl+D).
+- Built-ins: `cd`, `pwd`, `help`, `exit`.
+- Execução de comandos externos em processos filhos.
+- Redirecionamentos `<`, `>` e `2>`.
+- Pipelines com dois ou mais comandos.
+- Operador `&` para execução em segundo plano; o shell recolhe os jobs ao sair.
+- Parser separado, com testes unitários.
 
-## Compilar e testar o parser
+## Compilar, testar e executar
 
 ```sh
 zig version
-# deve mostrar 0.16.x
-
+# deve mostrar 0.16.0
+zig build
 zig build test
+sh tests/integration.sh
+zig build run
 ```
 
-## Estrutura
+## Limitações conhecidas
 
-- `src/parser.zig`: tokenização e representação da pipeline.
-- `src/main.zig`: ciclo REPL (próxima etapa).
-- `src/executor.zig`: built-ins, processos e I/O (próxima etapa).
-- `tests/`: roteiro de validação.
-- `fixtures/`: arquivos para testes de redirecionamento.
-
-## Sintaxe coberta pelo parser
-
-- Palavras separadas por espaços.
-- Aspas simples e duplas para argumentos com espaços.
-- Barra invertida para escapar o próximo caractere.
-- `>`, `2>` e `<`.
-- Pipeline com `|`.
-- Background com `&` somente no fim da linha.
-- Erros para aspas não fechadas, escapes incompletos, destinos ausentes, redirecionamentos duplicados e estágios vazios.
-
-A implementação do parser não invoca comandos nem executa shell externo.
-
-## Compatibilidade
-
-O projeto exige Zig 0.16.x. O código usa `std.ArrayList` no modelo unmanaged e allocator explícito. Como o compilador não foi executado durante esta etapa, rode `zig build test` no ambiente Linux com a versão exigida antes de considerar os testes aprovados.
+- O parser cobre aspas e escapes simples, mas não implementa expansão de variáveis, globbing ou substituição de comandos.
+- Em pipelines, a entrada redirecionada é aceita apenas no primeiro estágio e a saída redirecionada apenas no último.
+- Não há redirecionamento de built-ins.
+- O shell aguarda a conclusão de jobs de background no encerramento.
+- O código foi escrito para as APIs `std.Io` e `std.process.spawn` do Zig 0.16.0, mas ainda precisa ser compilado e validado com essa versão. Os testes não devem ser tratados como aprovados até essa execução.
