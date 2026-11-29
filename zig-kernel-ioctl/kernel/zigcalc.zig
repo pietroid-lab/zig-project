@@ -1,3 +1,5 @@
+const std = @import("std");
+
 pub const Operation = enum(u32) {
     add = 1,
     subtract = 2,
