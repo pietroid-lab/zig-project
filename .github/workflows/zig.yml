@@ -52,6 +52,9 @@ jobs:
             )
           fi
 
+      - name: Check kernel integration script syntax
+        run: sh -n zig-kernel-ioctl/tests/test.sh
+
       - name: Build and test zigsh when present
         shell: bash
         run: |
