@@ -31,8 +31,12 @@ fn checkedI32(value: i64) Calculation {
 
 /// Implementação pura, sem I/O nem dependências de biblioteca de usuário.
 pub fn calculate(operation: u32, a: i32, b: i32) Calculation {
-    const op: Operation = std.meta.intToEnum(Operation, operation) catch {
-        return .{ .failure = .invalid_operation };
+    const op: Operation = switch (operation) {
+        1 => .add,
+        2 => .subtract,
+        3 => .multiply,
+        4 => .divide,
+        else => return .{ .failure = .invalid_operation },
     };
 
     return switch (op) {
