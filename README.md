@@ -1,20 +1,20 @@
 # Projetos de Sistemas Operacionais — Zig 0.16.0
 
-Monorepo para as atividades práticas da disciplina. Cada projeto mantém suas fontes, testes e documentação separados.
+Monorepo para as atividades práticas da disciplina. Cada atividade mantém fontes, testes e documentação próprios.
 
 | Diretório | Atividade | Estado verificado |
 |---|---|---|
-| [`mbrcli/`](mbrcli/README.md) | Interpretador de MBR | Build e testes automatizados aprovados em CI com Zig 0.16.0 |
-| [`zigsh/`](zigsh/README.md) | Shell minimalista Linux | Build, testes unitários e testes de integração aprovados em CI com Zig 0.16.0 |
-| [`zig-kernel-ioctl/`](zig-kernel-ioctl/README.md) | Módulo de kernel e cliente ioctl | Aritmética Zig e testes unitários aprovados; driver C/Kbuild/cliente ainda pendentes |
+| [`mbrcli/`](mbrcli/README.md) | Interpretador MBR | Build e testes automatizados aprovados em CI com Zig 0.16.0 |
+| [`zigsh/`](zigsh/README.md) | Shell minimalista Linux | Build, testes unitários e integração aprovados em CI com Zig 0.16.0 |
+| [`zig-kernel-ioctl/`](zig-kernel-ioctl/README.md) | Módulo Linux + cliente ioctl | Aritmética Zig, objeto x86_64 e cliente aprovados em CI; linkedição/teste do módulo real pendentes de VM Alpine |
 
-## Requisitos
+## Requisitos comuns
 
-- Zig 0.16.0 para as atividades Zig.
-- Linux para executar e testar o `zigsh`.
-- Alpine Linux em uma VM dedicada, com os headers correspondentes ao kernel em execução, para o projeto de módulo.
+- Zig 0.16.0 para todas as atividades.
+- Linux para compilar/executar o `zigsh` e para a integração com ioctl.
+- Alpine Linux em VM dedicada, com headers correspondentes ao kernel em execução, para o projeto de módulo.
 
-## Testes
+## Comandos de validação
 
 ### MBR
 
@@ -35,21 +35,22 @@ sh tests/integration.sh
 zig build run
 ```
 
-### Kernel ioctl — lógica Zig isolada
+### Kernel ioctl
 
 ```sh
 cd zig-kernel-ioctl
 zig test kernel/zigcalc.zig
+cd client && zig build
 ```
 
-Ainda não existe `.ko` funcional. A integração com Kbuild e os testes de `insmod`/`rmmod` dependem da identificação do kernel exato e devem ocorrer exclusivamente em VM descartável com snapshot.
+A compilação do módulo externo e os testes do dispositivo dependem do kernel e dos headers exatos da VM Alpine. Não declarar o `.ko` como pronto até concluir essa etapa.
 
 ## Colaboração
 
-Abra Issues por requisito, desenvolva em branches e use Pull Requests. Registre apenas testes realmente executados e peça revisão de outro integrante quando possível.
+Abra Issues por requisito, desenvolva em branches e use Pull Requests. Registre somente testes executados e peça revisão de outro integrante.
 
 ## Segurança
 
-- Testar o MBR somente com imagens sintéticas, nunca com dispositivos reais como `/dev/sda` ou `/dev/nvme0n1`.
-- Testar o shell sem privilégios administrativos.
-- Carregar/descarregar módulos somente em VM descartável com snapshot, nunca no host.
+- MBR: usar somente imagens sintéticas, nunca dispositivos reais como `/dev/sda` ou `/dev/nvme0n1`.
+- Shell: executar os testes sem privilégios administrativos.
+- Kernel: carregar/descarregar módulos somente em VM descartável com snapshot, nunca no host.
