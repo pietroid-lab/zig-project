@@ -168,7 +168,7 @@ fn spawnPipeline(
 
 fn spawnOne(
     io: std.Io,
-    command: *const parser.Command,
+    command: parser.Command,
     previous_pipe: ?std.Io.File,
     pipe_stdout: bool,
 ) !std.process.Child {
