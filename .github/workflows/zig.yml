@@ -42,6 +42,16 @@ jobs:
             nm -g /tmp/zigcalc_math.o | grep -q "zigcalc_execute"
           fi
 
+      - name: Build zigcalc user-space client when present
+        shell: bash
+        run: |
+          if [[ -f zig-kernel-ioctl/client/build.zig ]]; then
+            (
+              cd zig-kernel-ioctl/client
+              zig build
+            )
+          fi
+
       - name: Build and test zigsh when present
         shell: bash
         run: |
