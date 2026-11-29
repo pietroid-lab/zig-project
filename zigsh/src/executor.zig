@@ -127,7 +127,7 @@ fn spawnPipeline(
     try children.ensureTotalCapacity(allocator, commands.len);
     errdefer {
         for (children.items) |*child| {
-            _ = child.kill(init.io) catch {};
+            child.kill(init.io);
         }
         children.deinit(allocator);
     }
