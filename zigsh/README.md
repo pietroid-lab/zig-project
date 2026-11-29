@@ -2,34 +2,39 @@
 
 Implementação do trabalho prático de Shell para Linux, com Zig 0.16.x.
 
-## Escopo
+## Estado atual
 
-O shell deverá implementar REPL com prompt dinâmico, built-ins (`cd`, `pwd`, `help`, `exit`), execução de programas externos, redirecionamentos (`>`, `2>`, `<`), background (`&`) e pipelines (`|`). Consulte [`docs/enunciado.md`](docs/enunciado.md) para o resumo dos requisitos.
+**Etapa 1 implementada:** tokenizer e parser de comandos, incluindo aspas, escapes, redirecionamentos, pipelines e background. O REPL e o executor ainda serão implementados nas próximas etapas.
+
+## Compilar e testar o parser
+
+```sh
+zig version
+# deve mostrar 0.16.x
+
+zig build test
+```
 
 ## Estrutura
 
-- `src/main.zig`: ciclo REPL e integração dos módulos.
-- `src/parser.zig`: tokenização e representação dos comandos.
-- `src/executor.zig`: built-ins, processos, redirecionamentos e pipelines.
-- `tests/`: testes unitários e de integração executados em Linux.
-- `fixtures/`: arquivos usados nos testes.
+- `src/parser.zig`: tokenização e representação da pipeline.
+- `src/main.zig`: ciclo REPL (próxima etapa).
+- `src/executor.zig`: built-ins, processos e I/O (próxima etapa).
+- `tests/`: roteiro de validação.
+- `fixtures/`: arquivos para testes de redirecionamento.
 
-## Estado
+## Sintaxe coberta pelo parser
 
-**Estado:** estrutura inicial criada; implementação e validação funcional ainda pendentes.
+- Palavras separadas por espaços.
+- Aspas simples e duplas para argumentos com espaços.
+- Barra invertida para escapar o próximo caractere.
+- `>`, `2>` e `<`.
+- Pipeline com `|`.
+- Background com `&` somente no fim da linha.
+- Erros para aspas não fechadas, escapes incompletos, destinos ausentes, redirecionamentos duplicados e estágios vazios.
 
-Não use o starter code da atividade sem revisar as APIs: a versão exigida é Zig 0.16.x e as APIs de I/O/processos mudaram entre versões. Registre no README as versões de Zig e Linux usadas nos testes.
+A implementação do parser não invoca comandos nem executa shell externo.
 
-## Plano recomendado
+## Compatibilidade
 
-1. Implementar o parser sem iniciar processos e cobrir tokens/operadores com testes.
-2. Implementar REPL, `pwd`, `help`, `exit` e `cd`.
-3. Implementar execução externa em foreground.
-4. Acrescentar redirecionamentos.
-5. Implementar pipelines, garantindo fechamento correto dos pipes.
-6. Implementar background e o recolhimento dos processos finalizados.
-7. Executar todos os testes de integração em Linux.
-
-## Segurança e escopo
-
-O programa deve executar somente os comandos informados pelo usuário, sem `eval` ou interpretação via shell externo como substituto do parser. Não use privilégios administrativos para os testes.
+O projeto exige Zig 0.16.x. O código usa `std.ArrayList` no modelo unmanaged e allocator explícito. Como o compilador não foi executado durante esta etapa, rode `zig build test` no ambiente Linux com a versão exigida antes de considerar os testes aprovados.
