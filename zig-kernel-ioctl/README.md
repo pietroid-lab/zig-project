@@ -1,38 +1,57 @@
-# zig-kernel-ioctl — operações matemáticas em Zig
+# zig-kernel-ioctl
 
-## Estado desta etapa
+Projeto de módulo de caractere Linux que expõe a calculadora Zig em `/dev/zigcalc` por meio de `ioctl(2)`.
 
-A lógica matemática pura foi implementada em Zig e possui testes unitários próprios. Ainda não existe um módulo `.ko` funcional: o driver C, o contrato ioctl e a integração Kbuild continuam pendentes.
+## Estado
 
-## Códigos de operação
+- [x] Lógica matemática em Zig com tratamento de overflow e erros.
+- [x] ABI C exportada pela função `zigcalc_execute`.
+- [x] Contrato ioctl compartilhado em `kernel/zigcalc_ioctl.h`.
+- [x] Glue C com registro do dispositivo, `unlocked_ioctl`, `copy_from_user` e `copy_to_user`.
+- [x] Kbuild/Makefile para tentar gerar um objeto Zig e compor `zigcalc.ko`.
+- [ ] Validar o objeto Zig e a linkedição contra os headers do kernel específico da VM Alpine.
+- [ ] Implementar o cliente Zig.
+- [ ] Executar carga, operações, erros e remoção em VM descartável com snapshot.
 
-| Código | Operação |
-|---:|---|
-| 1 | Soma |
-| 2 | Subtração |
-| 3 | Multiplicação |
-| 4 | Divisão inteira, truncada em direção a zero |
+O código acima ainda é um scaffold de integração: não considerar o módulo carregável até compilar com o kernel-alvo e executar os testes na VM.
 
-Códigos de erro seguem o contrato Linux do enunciado: `-EINVAL` (-22), `-EDOM` (-33) e `-ERANGE` (-34).
+## Ambiente
 
-## Testar a lógica Zig
-
-Com Zig 0.16.0:
+A atividade exige Alpine Linux em VM, Zig 0.16.0, compilador C, Make e os headers correspondentes ao kernel em execução. Verifique:
 
 ```sh
+uname -r
+uname -m
 zig version
+test -e /lib/modules/$(uname -r)/build
+```
+
+## Testar somente as operações Zig
+
+```sh
 zig test kernel/zigcalc.zig
 ```
 
-Os testes abrangem operações válidas, overflow nas quatro operações, divisão por zero e operação desconhecida. Estes testes não carregam nem acessam o kernel.
+## Tentar compilar o módulo na VM
 
-## Próximas etapas
+```sh
+make ZIG=zig
+```
 
-1. Definir os comandos `_IOWR` e a estrutura compartilhada no header.
-2. Implementar no C o registro de dispositivo de caractere e `unlocked_ioctl`.
-3. Usar `copy_from_user` e `copy_to_user` para transferências entre espaços.
-4. Integrar o objeto Zig ao Kbuild, comprovando compatibilidade do ABI e da toolchain.
-5. Implementar o cliente Zig em espaço de usuário.
-6. Só então testar carga/descarga e ioctl em VM Alpine descartável com snapshot.
+O Makefile usa `/lib/modules/$(uname -r)/build` por padrão. Para cross-build, informe `KDIR`, `ZIG_TARGET` e `ZIG_KERNEL_FLAGS` conforme a configuração do kernel.
 
-**Segurança:** não executar `insmod`/`rmmod` no host. A compilação isolada das funções Zig não prova que o `.ko` seja carregável.
+No x86_64, o objeto é solicitado com `-mcmodel=kernel`, `-mno-red-zone` e sem PIC/stack protector/unwind tables. Isso é necessário para aproximar a geração de código das convenções comuns de módulos x86_64, mas não substitui a validação contra o kernel real.
+
+## Testes do driver
+
+Somente depois de obter um `.ko` válido, em VM descartável com snapshot:
+
+```sh
+sudo insmod kernel/zigcalc.ko
+ls -l /dev/zigcalc
+dmesg | tail -n 30
+# executar cliente/testes
+sudo rmmod zigcalc
+```
+
+Nunca carregue módulos experimentais no host ou em uma máquina com dados importantes.

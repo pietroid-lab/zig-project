@@ -34,6 +34,12 @@ jobs:
         run: |
           if [[ -f zig-kernel-ioctl/kernel/zigcalc.zig ]]; then
             zig test zig-kernel-ioctl/kernel/zigcalc.zig
+            zig build-obj zig-kernel-ioctl/kernel/zigcalc.zig \
+              -target x86_64-linux-none \
+              -mcmodel=kernel -mno-red-zone -fno-PIC \
+              -fno-stack-protector -fno-unwind-tables \
+              -O ReleaseFast -femit-bin=/tmp/zigcalc_math.o
+            nm -g /tmp/zigcalc_math.o | grep -q "zigcalc_execute"
           fi
 
       - name: Build and test zigsh when present
