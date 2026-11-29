@@ -1,2 +1,14 @@
-# TODO: configurar obj-m e os objetos C/Zig após validar a compatibilidade
-# entre o objeto produzido por Zig 0.16.0 e o Kbuild do kernel-alvo.
+obj-m += zigcalc.o
+zigcalc-y := zigcalc_glue.o zigcalc_math.o
+
+ZIG ?= zig
+ZIG_TARGET ?= x86_64-linux-none
+ZIG_KERNEL_FLAGS ?= -mcmodel=kernel -mno-red-zone -fno-PIC -fno-stack-protector -fno-unwind-tables -O ReleaseFast
+
+quiet_cmd_zig = ZIG     $@
+      cmd_zig = $(ZIG) build-obj $(src)/zigcalc.zig -target $(ZIG_TARGET) $(ZIG_KERNEL_FLAGS) -femit-bin=$@
+
+targets += zigcalc_math.o
+
+$(obj)/zigcalc_math.o: $(src)/zigcalc.zig FORCE
+	$(call if_changed,zig)

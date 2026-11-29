@@ -19,8 +19,8 @@ pub const Calculation = union(enum) {
     failure: Status,
 };
 
-const min_i32: i64 = std.math.minInt(i32);
-const max_i32: i64 = std.math.maxInt(i32);
+const min_i32: i64 = -2147483648;
+const max_i32: i64 = 2147483647;
 
 fn checkedI32(value: i64) Calculation {
     if (value < min_i32 or value > max_i32) {
@@ -45,7 +45,7 @@ pub fn calculate(operation: u32, a: i32, b: i32) Calculation {
         .multiply => checkedI32(@as(i64, a) * @as(i64, b)),
         .divide => blk: {
             if (b == 0) break :blk .{ .failure = .division_by_zero };
-            if (a == std.math.minInt(i32) and b == -1) {
+            if (a == -2147483648 and b == -1) {
                 break :blk .{ .failure = .arithmetic_overflow };
             }
             break :blk .{ .success = @divTrunc(a, b) };
@@ -71,7 +71,7 @@ pub export fn zigcalc_execute(
 }
 
 test "soma e subtração válidas" {
-    try std.testing.expectEqual(
+    try @import("std").testing.expectEqual(
         Calculation{ .success = 30 },
         calculate(@intFromEnum(Operation.add), 10, 20),
     );
@@ -99,11 +99,11 @@ test "multiplicação e divisão válidas" {
 test "detecta overflow em soma, subtração e multiplicação" {
     try std.testing.expectEqual(
         Calculation{ .failure = .arithmetic_overflow },
-        calculate(@intFromEnum(Operation.add), std.math.maxInt(i32), 1),
+        calculate(@intFromEnum(Operation.add), 2147483647, 1),
     );
     try std.testing.expectEqual(
         Calculation{ .failure = .arithmetic_overflow },
-        calculate(@intFromEnum(Operation.subtract), std.math.minInt(i32), 1),
+        calculate(@intFromEnum(Operation.subtract), -2147483648, 1),
     );
     try std.testing.expectEqual(
         Calculation{ .failure = .arithmetic_overflow },

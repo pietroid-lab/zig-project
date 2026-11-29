@@ -34,7 +34,26 @@ jobs:
         run: |
           if [[ -f zig-kernel-ioctl/kernel/zigcalc.zig ]]; then
             zig test zig-kernel-ioctl/kernel/zigcalc.zig
+            zig build-obj zig-kernel-ioctl/kernel/zigcalc.zig \
+              -target x86_64-linux-none \
+              -mcmodel=kernel -mno-red-zone -fno-PIC \
+              -fno-stack-protector -fno-unwind-tables \
+              -O ReleaseFast -femit-bin=/tmp/zigcalc_math.o
+            nm -g /tmp/zigcalc_math.o | grep -q "zigcalc_execute"
           fi
+
+      - name: Build zigcalc user-space client when present
+        shell: bash
+        run: |
+          if [[ -f zig-kernel-ioctl/client/build.zig ]]; then
+            (
+              cd zig-kernel-ioctl/client
+              zig build
+            )
+          fi
+
+      - name: Check kernel integration script syntax
+        run: sh -n zig-kernel-ioctl/tests/test.sh
 
       - name: Build and test zigsh when present
         shell: bash
