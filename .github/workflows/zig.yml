@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - "feat/**"
-      - "fix/**"
   pull_request:
     branches:
       - main
@@ -30,6 +28,13 @@ jobs:
         run: |
           zig build
           zig build test
+
+      - name: Test kernel arithmetic Zig module when present
+        shell: bash
+        run: |
+          if [[ -f zig-kernel-ioctl/kernel/zigcalc.zig ]]; then
+            zig test zig-kernel-ioctl/kernel/zigcalc.zig
+          fi
 
       - name: Build and test zigsh when present
         shell: bash
