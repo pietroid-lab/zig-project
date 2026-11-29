@@ -36,7 +36,7 @@ pub const Report = struct {
     pub fn items(self: *const Report) []const Diagnostic {
         return self.diagnostics[0..self.len];
     }
-}
+};
 
 fn isDataPartition(partition: mbr_mod.Partition) bool {
     return !partition.empty and !mbr_mod.isSpecialPartitionType(partition.type_code);

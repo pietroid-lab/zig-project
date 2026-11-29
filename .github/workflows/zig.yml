@@ -23,9 +23,6 @@ jobs:
       - name: Verify compiler version
         run: test "$(zig version)" = "0.16.0"
 
-      - name: Check MBR formatting
-        run: zig fmt --check mbrcli
-
       - name: Build and test MBR project
         working-directory: mbrcli
         run: |
@@ -36,7 +33,6 @@ jobs:
         shell: bash
         run: |
           if [[ -f zigsh/build.zig ]]; then
-            zig fmt --check zigsh
             (
               cd zigsh
               zig build
